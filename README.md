@@ -5,8 +5,7 @@ Ashiya Mariyam
 
 ## Project Description
 
-The College Attendance Management System is a terminal-based application developed in Python to manage student records and attendance efficiently.
-The project demonstrates the practical implementation of Data Structures and Algorithms (DSA) concepts such as Arrays, Searching, Sorting, File Handling, and Object-Oriented Programming.
+The College Attendance Management System is a terminal-based application developed in Python to manage student records and attendance efficiently. The project demonstrates the practical implementation of Data Structures and Algorithms (DSA) concepts such as Arrays, Searching, Sorting, File Handling, and Object-Oriented Programming.
 
 ## Features
 
@@ -74,6 +73,18 @@ students = []
 Purpose:
 - Store student records
 - Store attendance records
+
+### Linked List
+
+Implemented using:
+
+Node Class
+LinkedList Class
+
+Purpose:
+
+Store student data
+Display student records
 
 ### Searching
 
