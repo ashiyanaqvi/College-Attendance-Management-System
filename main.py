@@ -6,205 +6,222 @@ STUDENT_FILE = "students.csv"
 ATTENDANCE_FILE = "attendance.csv"
 
 
-class Student:
-    def __init__(self, student_id, name, department, semester):
-        self.student_id = student_id
-        self.name = name
-        self.department = department
-        self.semester = semester
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
 
-    def to_list(self):
-        return [
-            self.student_id,
-            self.name,
-            self.department,
-            self.semester
-        ]
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+
+    def append(self, data):
+        new = Node(data)
+
+        if not self.head:
+            self.head = new
+            return
+
+        temp = self.head
+
+        while temp.next:
+            temp = temp.next
+
+        temp.next = new
+
+    def display(self):
+        temp = self.head
+
+        while temp:
+            s = temp.data
+
+            print("\n------------------------")
+            print("ID:", s[0])
+            print("Name:", s[1])
+            print("Department:", s[2])
+            print("Semester:", s[3])
+
+            temp = temp.next
 
 
 def create_files():
 
     if not os.path.exists(STUDENT_FILE):
-        with open(STUDENT_FILE, "w", newline="") as file:
-            writer = csv.writer(file)
-            writer.writerow([
-                "Student ID",
-                "Name",
-                "Department",
-                "Semester"
-            ])
+        with open(STUDENT_FILE, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(
+                ["Student ID", "Name", "Department", "Semester"]
+            )
 
     if not os.path.exists(ATTENDANCE_FILE):
-        with open(ATTENDANCE_FILE, "w", newline="") as file:
-            writer = csv.writer(file)
-            writer.writerow([
-                "Student ID",
-                "Date",
-                "Status"
-            ])
-
-
-def save_student(student):
-
-    with open(STUDENT_FILE, "a", newline="") as file:
-
-        writer = csv.writer(file)
-
-        writer.writerow(student.to_list())
+        with open(ATTENDANCE_FILE, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(
+                ["Student ID", "Date", "Status"]
+            )
 
 
 def load_students():
 
     students = []
 
-    with open(STUDENT_FILE, "r") as file:
+    with open(STUDENT_FILE, "r", newline="") as f:
 
-        reader = csv.reader(file)
+        reader = csv.reader(f)
 
         next(reader, None)
 
         for row in reader:
-            students.append(row)
+
+            if len(row) == 4:
+                students.append(row)
 
     return students
 
 
-def save_attendance(student_id, current_date, status):
+def add_student():
 
-    with open(ATTENDANCE_FILE, "a", newline="") as file:
+    sid = input("Student ID: ").strip().upper()
 
-        writer = csv.writer(file)
+    # Student ID Validation
+    if not sid.startswith("STU") or not sid[3:].isdigit():
+        print("\nInvalid Student ID!")
+        print("Example: STU001")
+        return
 
-        writer.writerow([
-            student_id,
-            current_date,
-            status
-        ])
+    students = load_students()
+
+    for student in students:
+
+        if student[0].strip().upper() == sid:
+            print("\nStudent ID Already Exists!")
+            return
+
+    name = input("Name: ").strip()
+    dept = input("Department: ").strip()
+
+    sem = input("Semester (1-8): ").strip()
+
+    # Semester Validation
+    if not sem.isdigit():
+        print("\nSemester must be a number!")
+        return
+
+    sem = int(sem)
+
+    if sem < 1 or sem > 8:
+        print("\nSemester must be between 1 and 8!")
+        return
+
+    for student in students:
+
+        if student[1].strip().lower() == name.lower():
+            print("\nStudent Already Added!")
+            return
+
+    with open(STUDENT_FILE, "a", newline="") as f:
+
+        writer = csv.writer(f)
+
+        writer.writerow(
+            [sid, name, dept, sem]
+        )
+
+    print("\nStudent Added Successfully")
+
+def view_students():
+
+    students = load_students()
+
+    if not students:
+        print("\nNo Students Found")
+        return
+
+    students.sort(key=lambda x: x[0])
+
+    ll = LinkedList()
+
+    for student in students:
+        ll.append(student)
+
+    print("\n===== STUDENT RECORDS =====")
+
+    ll.display()
 
 
 def load_attendance():
 
     records = []
 
-    with open(ATTENDANCE_FILE, "r") as file:
+    with open(ATTENDANCE_FILE, "r", newline="") as f:
 
-        reader = csv.reader(file)
+        reader = csv.reader(f)
 
         next(reader, None)
 
         for row in reader:
-            records.append(row)
+
+            if len(row) == 3:
+                records.append(row)
 
     return records
-
-
-def add_student():
-
-    print("\n=== ADD STUDENT ===")
-
-    student_id = input("Student ID: ")
-    name = input("Name: ")
-    department = input("Department: ")
-    semester = input("Semester: ")
-
-    student = Student(
-        student_id,
-        name,
-        department,
-        semester
-    )
-
-    save_student(student)
-
-    print("\n✅ Student Saved Successfully")
-
-
-def view_students():
-
-    students = load_students()
-
-    if len(students) == 0:
-
-        print("\nNo Students Found")
-        input("\nPress Enter to continue...")
-        return
-
-    print("\n=== STUDENT RECORDS ===")
-
-    for student in students:
-
-        print("\n------------------------")
-        print("ID:", student[0])
-        print("Name:", student[1])
-        print("Department:", student[2])
-        print("Semester:", student[3])
-
-    input("\nPress Enter to continue...")
 
 
 def mark_attendance():
 
     students = load_students()
 
-    if len(students) == 0:
-
+    if not students:
         print("\nNo Students Available")
         return
 
     today = str(date.today())
 
+    print("\nDate:", today)
+
     for student in students:
 
-        print("\n------------------------")
-        print("ID:", student[0])
-        print("Name:", student[1])
-
         status = input(
-            "P = Present | A = Absent: "
-        ).upper()
+            f"{student[1]} (P/A): "
+        ).strip().upper()
 
         if status == "P":
+            status = "Present"
+        else:
+            status = "Absent"
 
-            save_attendance(
-                student[0],
-                today,
-                "Present"
+        with open(
+            ATTENDANCE_FILE,
+            "a",
+            newline=""
+        ) as f:
+
+            writer = csv.writer(f)
+
+            writer.writerow(
+                [student[0], today, status]
             )
 
-        elif status == "A":
-
-            save_attendance(
-                student[0],
-                today,
-                "Absent"
-            )
-
-    print("\n✅ Attendance Saved")
-
-    input("\nPress Enter to continue...")
+    print("\nAttendance Saved Successfully")
 
 
 def view_attendance():
 
     records = load_attendance()
 
-    if len(records) == 0:
-
-        print("\nNo Attendance Available")
-
-        input("\nPress Enter to continue...")
+    if not records:
+        print("\nNo Attendance Found")
         return
 
-    print("\n=== ATTENDANCE RECORDS ===")
+    print("\n===== ATTENDANCE RECORDS =====")
 
-    for record in records:
+    for row in records:
 
         print("\n------------------------")
-        print("Student ID:", record[0])
-        print("Date      :", record[1])
-        print("Status    :", record[2])
-
-    input("\nPress Enter to continue...")
+        print("Student ID :", row[0])
+        print("Date       :", row[1])
+        print("Status     :", row[2])
 
 
 create_files()
@@ -212,9 +229,9 @@ create_files()
 while True:
 
     print("\n")
-    print("=" * 50)
-    print("COLLEGE ATTENDANCE MANAGEMENT SYSTEM")
-    print("=" * 50)
+    print("=" * 40)
+    print("COLLEGE ATTENDANCE SYSTEM")
+    print("=" * 40)
 
     print("1. Add Student")
     print("2. View Students")
@@ -222,29 +239,23 @@ while True:
     print("4. View Attendance")
     print("5. Exit")
 
-    choice = input("Enter Choice: ")
+    choice = input("\nEnter Choice: ")
 
     if choice == "1":
-
         add_student()
 
     elif choice == "2":
-
         view_students()
 
     elif choice == "3":
-
         mark_attendance()
 
     elif choice == "4":
-
         view_attendance()
 
     elif choice == "5":
-
         print("\nThank You!")
         break
 
     else:
-
         print("\nInvalid Choice")
